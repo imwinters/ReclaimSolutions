@@ -1,5 +1,7 @@
 import type { Route } from "./+types/home";
-import { Welcome } from "../welcome/welcome";
+import { useNavigate } from "react-router";
+import { useAuth } from "../auth/AuthProvider";
+import { useEffect } from "react";
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -9,5 +11,28 @@ export function meta({}: Route.MetaArgs) {
 }
 
 export default function Home() {
-  return <Welcome />;
+  const navigate = useNavigate();
+  const { isAuthenticated, isLoading } = useAuth();
+
+  // Wait for MSAL to fully determine auth state, then redirect
+  useEffect(() => {
+    // If still loading/checking auth, wait
+    if (isLoading) {
+      return;
+    }
+
+    // Otherwise redirect based on auth state
+    if (isAuthenticated) {
+      navigate("/app", { replace: true });
+    } else {
+      navigate("/anonymous", { replace: true });
+    }
+  }, [isAuthenticated, isLoading, navigate]);
+
+  if (isLoading) {
+    return null;
+  }
+
+  // Redirects via useEffect, so this shouldn't render
+  return null;
 }
